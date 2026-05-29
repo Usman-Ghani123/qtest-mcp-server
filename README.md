@@ -71,6 +71,8 @@ Add the server to your `.mcp.json`. A ready-to-copy example is provided in `.mcp
 | `create-module` | Create a new module (or sub-module) in Test Design |
 | `delete-module` | Delete a module — cascades to all child modules and test cases |
 | `list-test-cases` | Fetch test cases from a module with optional filters (Type, Status, Priority, etc.) |
+| `list-test-case-fields` | List all field definitions for test cases in a project, including allowed values for each field |
+| `update-test-case-properties` | Update properties of a test case (Status, Type, Priority, Test Suite) using human-readable labels |
 
 ---
 
@@ -145,6 +147,33 @@ list test cases with status "Approved" in module 60000001 of project 100001
 ```
 
 Available filter fields: `Type`, `Status`, `Priority`, `version`, etc.
+
+---
+
+### `list-test-case-fields`
+List all field definitions for test cases in a project, including each field's allowed values. Call this first to discover what values you can pass to `update-test-case-properties`.
+```
+list test case fields for project 100001
+```
+```
+what values are allowed for the Status field in project 100001?
+```
+
+---
+
+### `update-test-case-properties`
+Update one or more properties of a test case using human-readable labels. Use `list-test-case-fields` first to see valid values.
+```
+update test case 130000001 in project 100001 to set Status to "In Progress"
+```
+```
+set the Type to "Automated" and Priority to "High" for test case 130000001 in project 100001
+```
+```
+assign test case 130000001 in project 100001 to the "Regression" and "Smoke" test suites
+```
+
+> Note: Values are validated dynamically against the project's field definitions — pass the exact label as shown by `list-test-case-fields` (case-insensitive).
 
 ---
 
