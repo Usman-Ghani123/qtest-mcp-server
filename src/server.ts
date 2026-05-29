@@ -10,6 +10,8 @@ import { listProjects } from '@/tools/projects/list_projects.js'
 import { listTestCycles } from '@/tools/test_execution/list_test_cycle.js'
 import { deleteTestCycle } from '@/tools/test_execution/delete_test_cycle.js'
 import { deleteModule } from '@/tools/test_design/delete_module.js'
+import { updateTestCaseProperties } from '@/tools/test_design/update_test_case_properties.js'
+import { listTestCaseFields } from '@/tools/test_design/list_test_case_fields.js'
 
 export const server = new McpServer(
   { name: 'qtest-mcp-server', version: '0.1.0' },
@@ -178,6 +180,47 @@ server.registerTool(
   },
   async ({ projectId, id }) => {
     const result = await deleteModule({ projectId, id })
+    return { content: [{ type: 'text' as const, text: JSON.stringify(result, null, 2) }] }
+  }
+)
+
+server.registerTool(
+  'list-test-case-fields',
+  {
+    description:
+      'Test Design — list all field definitions for test cases in a project, including each field\'s label and its full set of allowed values. ' +
+      'Call this before update-test-case-properties to discover the exact labels you can pass for Status, Type, Priority, Test Suite, or any other constrained field.',
+    inputSchema: {
+      projectId: z.string().describe('Numeric project ID as string'),
+    },
+  },
+  async ({ projectId }) => {
+    const result = await listTestCaseFields({ projectId })
+    return { content: [{ type: 'text' as const, text: JSON.stringify(result, null, 2) }] }
+  }
+)
+
+server.registerTool(
+  'update-test-case-properties',
+  {
+    description:
+      'Test Design — update properties of an existing test case (Status, Type, Priority, Test Suite). ' +
+      'Values are validated dynamically against the project\'s field definitions; pass human-readable labels ' +
+      '(e.g. "In Progress", "Automated", "High"). At least one property must be provided. Returns the updated test case.',
+    inputSchema: {
+      projectId: z.string().describe('Numeric project ID as string'),
+      testCaseId: z.number().int().describe('Numeric ID of the test case to update'),
+      status: z.string().optional().describe('New status label (e.g. "New", "In Progress", "Complete")'),
+      type: z.string().optional().describe('New type label (e.g. "Manual", "Automated", "Performance")'),
+      priority: z.string().optional().describe('New priority label (e.g. "Low", "Medium", "High", "Urgent")'),
+      testSuite: z
+        .array(z.string())
+        .optional()
+        .describe('Test suite labels to assign (e.g. ["Regression", "Smoke"]); replaces existing selection'),
+    },
+  },
+  async ({ projectId, testCaseId, status, type, priority, testSuite }) => {
+    const result = await updateTestCaseProperties({ projectId, testCaseId, status, type, priority, testSuite })
     return { content: [{ type: 'text' as const, text: JSON.stringify(result, null, 2) }] }
   }
 )
