@@ -50,3 +50,25 @@ export interface QTestTestCycle {
   description?: string
   children?: QTestTestCycle[]
 }
+
+export interface QTestFieldAllowedValue {
+  value: number
+  label: string
+}
+
+export interface QTestFieldDefinition {
+  id: number
+  label: string
+  multiple: boolean
+  constrained: boolean
+  allowed_values?: QTestFieldAllowedValue[]
+}
+
+export interface UpdateTestCasePropertiesArgs {
+  projectId: string
+  testCaseId: number
+  status?: string
+  type?: string
+  priority?: string
+  testSuite?: string[]
+}
