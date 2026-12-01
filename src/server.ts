@@ -1,5 +1,6 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
+import type { ToolAnnotations } from '@modelcontextprotocol/sdk/types.js'
 import { z } from 'zod'
 import { getTestCases } from '@/tools/test_design/list_test_cases.js'
 import { listModules } from '@/tools/test_design/list_modules.js'
@@ -13,14 +14,40 @@ import { deleteModule } from '@/tools/test_design/delete_module.js'
 import { updateTestCaseProperties } from '@/tools/test_design/update_test_case_properties.js'
 import { listTestCaseFields } from '@/tools/test_design/list_test_case_fields.js'
 
+// All qTest tools call an external API, so openWorldHint is always true.
+const READ_ONLY: ToolAnnotations = {
+  readOnlyHint: true,
+  destructiveHint: false,
+  idempotentHint: true,
+  openWorldHint: true,
+}
+
+// Creates new entities; repeating the call creates duplicates.
+const CREATE: ToolAnnotations = {
+  readOnlyHint: false,
+  destructiveHint: false,
+  idempotentHint: false,
+  openWorldHint: true,
+}
+
+// Deletes or overwrites existing data; repeating with same args has no further effect.
+const DESTRUCTIVE: ToolAnnotations = {
+  readOnlyHint: false,
+  destructiveHint: true,
+  idempotentHint: true,
+  openWorldHint: true,
+}
+
 export const server = new McpServer(
-  { name: 'qtest-mcp-server', version: '0.1.0' },
+  { name: 'qtest-mcp-server', version: '0.1.5' },
   { capabilities: { tools: {} } }
 )
 
 server.registerTool(
   'list-test-cases',
   {
+    title: 'List Test Cases',
+    annotations: READ_ONLY,
     description:
       'Test Design — fetch test cases from a qTest module with optional property filters (Type, Status, Priority, version, etc.). Requires moduleId (numeric).',
     inputSchema: {
@@ -46,6 +73,8 @@ server.registerTool(
 server.registerTool(
   'list-modules',
   {
+    title: 'List Modules',
+    annotations: READ_ONLY,
     description:
       'Test Design — list qTest Test Design modules. Pass query to search by name, parentId to list children, or neither for root-level listing',
     inputSchema: {
@@ -63,6 +92,8 @@ server.registerTool(
 server.registerTool(
   'create-module',
   {
+    title: 'Create Module',
+    annotations: CREATE,
     description: 'Test Design — create a new module in qTest Test Design to organise test cases',
     inputSchema: {
       projectId: z.string(),
@@ -79,6 +110,8 @@ server.registerTool(
 server.registerTool(
   'create-test-cycle',
   {
+    title: 'Create Test Cycle',
+    annotations: CREATE,
     description:
       'Test Execution — create a test cycle (execution folder) in qTest Test Execution to group test runs for a sprint, release, or regression campaign',
     inputSchema: {
@@ -100,6 +133,8 @@ server.registerTool(
 server.registerTool(
   'add-test-cases',
   {
+    title: 'Add Test Cases to Suite',
+    annotations: CREATE,
     description:
       'Test Execution — add test cases as test runs into a qTest Test Execution suite (inside a test cycle)',
     inputSchema: {
@@ -122,6 +157,8 @@ server.registerTool(
 server.registerTool(
   'list-projects',
   {
+    title: 'List Projects',
+    annotations: READ_ONLY,
     description:
       'Projects — list all qTest projects, or fetch a single project by ID',
     inputSchema: {
@@ -137,6 +174,8 @@ server.registerTool(
 server.registerTool(
   'list-test-cycle',
   {
+    title: 'List Test Cycles',
+    annotations: READ_ONLY,
     description:
       'Test Execution — list qTest test cycles. Omit all optional args for root-level listing, provide id for a single cycle, or provide name to filter by name (case-insensitive exact match)',
     inputSchema: {
@@ -155,6 +194,8 @@ server.registerTool(
 server.registerTool(
   'delete-test-cycle',
   {
+    title: 'Delete Test Cycle',
+    annotations: DESTRUCTIVE,
     description:
       'Test Execution — delete a qTest test cycle by numeric id. Cascades to all child test cycles, test suites, and test runs automatically.',
     inputSchema: {
@@ -171,6 +212,8 @@ server.registerTool(
 server.registerTool(
   'delete-module',
   {
+    title: 'Delete Module',
+    annotations: DESTRUCTIVE,
     description:
       'Test Design — delete a qTest test module by numeric id. Cascades to all child modules and test cases automatically.',
     inputSchema: {
@@ -187,6 +230,8 @@ server.registerTool(
 server.registerTool(
   'list-test-case-fields',
   {
+    title: 'List Test Case Fields',
+    annotations: READ_ONLY,
     description:
       'Test Design — list all field definitions for test cases in a project, including each field\'s label and its full set of allowed values. ' +
       'Call this before update-test-case-properties to discover the exact labels you can pass for Status, Type, Priority, Test Suite, or any other constrained field.',
@@ -203,6 +248,8 @@ server.registerTool(
 server.registerTool(
   'update-test-case-properties',
   {
+    title: 'Update Test Case Properties',
+    annotations: DESTRUCTIVE,
     description:
       'Test Design — update properties of an existing test case (Status, Type, Priority, Test Suite). ' +
       'Values are validated dynamically against the project\'s field definitions; pass human-readable labels ' +
