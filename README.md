@@ -1,5 +1,7 @@
 # qtest-mcp-server
 
+[![M8ven Verified](https://m8ven.ai/badge/mcp/usman-ghani123-qtest-mcp-server-10a2o6?variant=verified&v=a745a5a448ca553e3d09b2ee74750b3e)](https://m8ven.ai/mcp/usman-ghani123-qtest-mcp-server-10a2o6?s=readme)
+
 > **Disclaimer:** This is an unofficial, community-built MCP server for qTest Manager. Not affiliated with or endorsed by Tricentis.
 
 An [MCP (Model Context Protocol)](https://modelcontextprotocol.io) server that lets codebase or AI assistants (Claude, etc.) interact with qTest Manager — browse projects, manage test design modules, and build test execution cycles — all through natural language.
